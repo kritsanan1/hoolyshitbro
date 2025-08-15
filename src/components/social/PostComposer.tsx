@@ -8,15 +8,17 @@ interface PostComposerProps {
   onClose: () => void;
   onSubmit: (postData: any) => Promise<void>;
   loading: boolean;
+  initialContent?: string;
 }
 
 const PostComposer: React.FC<PostComposerProps> = ({ 
   accounts, 
   onClose, 
   onSubmit, 
-  loading 
+  loading,
+  initialContent = ''
 }) => {
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState(initialContent);
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [scheduledDate, setScheduledDate] = useState('');
   const [scheduledTime, setScheduledTime] = useState('');

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Settings, Zap, Calendar, BarChart3 } from 'lucide-react';
 import { SocialAccount, Post, PostAuthor } from '../types/api';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
@@ -14,7 +15,11 @@ import { useAuth } from '../contexts/AuthContext';
 
 const SocialMedia = () => {
   const { profile } = useAuth();
-  const [showComposer, setShowComposer] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const newPostContent = location.state?.newPostContent || '';
+
+  const [showComposer, setShowComposer] = useState(!!newPostContent);
 
   const [accounts, setAccounts] = useState<SocialAccount[] | null>(null);
   const [accountsLoading, setAccountsLoading] = useState(true);
@@ -114,6 +119,13 @@ const SocialMedia = () => {
       await fetchAllData();
     }
     setCreatingPost(false);
+  };
+
+  const handleCloseComposer = () => {
+    setShowComposer(false);
+    if (location.state?.newPostContent) {
+      navigate(location.pathname, { replace: true, state: {} });
+    }
   };
 
   const connectedAccounts = accounts?.filter(account => account.isConnected) || [];
@@ -266,9 +278,10 @@ const SocialMedia = () => {
         {showComposer && (
           <PostComposer
             accounts={connectedAccounts}
-            onClose={() => setShowComposer(false)}
+            onClose={handleCloseComposer}
             onSubmit={handleCreatePost}
             loading={creatingPost}
+            initialContent={newPostContent}
           />
         )}
       </div>
