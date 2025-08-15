@@ -1,5 +1,5 @@
-import { useApi } from './useApi';
-import { Subscription } from '../types/api';
+import { useApi } from '../../../hooks/useApi';
+import { Subscription } from '../../../types/api';
 
 export const useSubscription = () => {
   // In a real app, this might fetch a single user subscription record.

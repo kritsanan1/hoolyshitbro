@@ -1,8 +1,8 @@
 import React from 'react';
 import { CreditCard, Calendar, AlertCircle, ExternalLink, Loader2 } from 'lucide-react';
-import { useSubscription } from '../../hooks/useSubscription';
-import { createPortalSession } from '../../lib/supabase';
-import { SUBSCRIPTION_PLANS } from '../../lib/stripe';
+import { useSubscription } from '../hooks/useSubscription.ts';
+import { createPortalSession } from '../lib/supabase.ts';
+import { SUBSCRIPTION_PLANS } from '../lib/stripe.ts';
 
 const BillingDashboard = () => {
   const { subscription, loading, error, isActive, isPastDue, isCanceled } = useSubscription();

@@ -1,4 +1,15 @@
-export const SUBSCRIPTION_PLANS = {
+export interface Plan {
+  name: string;
+  price: string;
+  priceId: string;
+  features: string[];
+}
+
+interface SubscriptionPlans {
+  [key: string]: Plan;
+}
+
+export const SUBSCRIPTION_PLANS: SubscriptionPlans = {
   STARTER: {
     name: 'Starter',
     price: '$29',

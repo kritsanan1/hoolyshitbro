@@ -11,8 +11,8 @@ import Strategy from './pages/Strategy';
 import Library from './pages/Library';
 import Analytics from './pages/Analytics';
 import Collaboration from './pages/Collaboration';
-import Pricing from './pages/Pricing';
-import Billing from './pages/Billing';
+import PricingPage from './features/billing/pages/PricingPage.tsx';
+import BillingPage from './features/billing/pages/BillingPage.tsx';
 
 function App() {
   return (
@@ -31,8 +31,8 @@ function App() {
                 <Route path="/library" element={<Library />} />
                 <Route path="/analytics" element={<Analytics />} />
                 <Route path="/collaboration" element={<Collaboration />} />
-                <Route path="/pricing" element={<Pricing />} />
-                <Route path="/billing" element={<Billing />} />
+                <Route path="/pricing" element={<PricingPage />} />
+                <Route path="/billing" element={<BillingPage />} />
               </Routes>
             </main>
           </div>

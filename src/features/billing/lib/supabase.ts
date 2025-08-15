@@ -1,4 +1,4 @@
-import { supabase } from '../integrations/supabase/client';
+import { supabase } from '../../../integrations/supabase/client';
 
 // Create a checkout session by calling a Supabase Edge Function
 export const createCheckoutSession = async (priceId: string) => {
