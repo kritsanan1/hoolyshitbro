@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { AlertCircle, CheckCircle, Info, RefreshCw } from 'lucide-react';
 
 const OAuthDebug = () => {
-  const { session, user, profile, loading, error } = useAuth();
+  const { session, user, profile, loading, error, retryProfileCreation } = useAuth();
   const [debugInfo, setDebugInfo] = useState<any>(null);
   const [isVisible, setIsVisible] = useState(false);
 
