@@ -168,6 +168,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setError(null);
   };
 
+  const retryProfileCreation = async () => {
+    if (!session?.user) {
+      setError('No active session found');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      console.log('Retrying profile creation for user:', session.user.id);
+      const { data: newProfile, error: insertError } = await supabase
+        .from('profiles')
+        .insert({
+          id: session.user.id,
+          first_name: session.user.user_metadata?.first_name || '',
+          last_name: session.user.user_metadata?.last_name || '',
+          avatar_url: session.user.user_metadata?.avatar_url || null
+        })
+        .select()
+        .single();
+
+      if (insertError) {
+        console.error('Failed to retry profile creation:', insertError);
+        setError('Failed to create user profile: ' + insertError.message);
+        setProfile(null);
+      } else {
+        console.log('Profile creation retry successful:', newProfile);
+        setProfile(newProfile);
+        setError(null);
+      }
+    } catch (err) {
+      console.error('Retry profile creation error:', err);
+      setError('Profile creation failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const value = {
     session,
     user,
@@ -176,6 +215,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     error,
     signOut,
     clearError,
+    retryProfileCreation,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
