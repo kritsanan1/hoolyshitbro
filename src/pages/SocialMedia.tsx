@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus, Settings, Zap, Calendar, BarChart3 } from 'lucide-react';
+import { Plus, Settings, Zap, Calendar, BarChart3, FileText } from 'lucide-react';
 import { SocialAccount, Post, PostAuthor } from '../types/api';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import ErrorMessage from '../components/ui/ErrorMessage';
@@ -8,6 +8,7 @@ import LoadingSpinner from '../components/ui/LoadingSpinner';
 import { CardSkeleton } from '../components/ui/SkeletonLoader';
 import SocialAccountCard from '../components/social/SocialAccountCard';
 import EnhancedPostComposer from '../components/social/EnhancedPostComposer';
+import BulkPostScheduler from '../components/social/BulkPostScheduler';
 import RecentPosts from '../components/social/RecentPosts';
 import PostingQueue from '../components/social/PostingQueue';
 import { supabase } from '../integrations/supabase/client';
@@ -20,6 +21,7 @@ const SocialMedia = () => {
   const newPostContent = location.state?.newPostContent || '';
 
   const [showComposer, setShowComposer] = useState(!!newPostContent);
+  const [showBulkScheduler, setShowBulkScheduler] = useState(false);
 
   const [accounts, setAccounts] = useState<SocialAccount[] | null>(null);
   const [accountsLoading, setAccountsLoading] = useState(true);
@@ -144,6 +146,13 @@ const SocialMedia = () => {
             <button className="px-3 sm:px-4 py-2 border border-neutral-200 rounded-xl font-medium text-neutral-700 hover:bg-neutral-50 transition-colors duration-200 flex items-center space-x-2 text-sm sm:text-base">
               <Settings className="w-4 h-4" />
               <span className="hidden sm:inline">Settings</span>
+            </button>
+            <button
+              onClick={() => setShowBulkScheduler(true)}
+              className="px-3 sm:px-4 py-2 border border-neutral-200 rounded-xl font-medium text-neutral-700 hover:bg-neutral-50 transition-colors duration-200 flex items-center space-x-2 text-sm sm:text-base"
+            >
+              <FileText className="w-4 h-4" />
+              <span className="hidden sm:inline">Bulk</span>
             </button>
             <button 
               onClick={() => setShowComposer(true)}
@@ -282,6 +291,19 @@ const SocialMedia = () => {
             onSubmit={handleCreatePost}
             loading={creatingPost}
             initialContent={newPostContent}
+          />
+        )}
+
+        {/* Bulk Post Scheduler Modal */}
+        {showBulkScheduler && (
+          <BulkPostScheduler
+            accounts={connectedAccounts}
+            onClose={() => setShowBulkScheduler(false)}
+            onComplete={(results) => {
+              console.log('Bulk operation completed:', results);
+              setShowBulkScheduler(false);
+              fetchAllData(); // Refresh data after bulk operation
+            }}
           />
         )}
       </div>
