@@ -99,11 +99,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             .eq('id', session.user.id)
             .single();
 
-          if (profileError && profileError.code !== 'PGRST116') {
-            console.warn('Profile fetch error during auth change:', profileError);
-          }
+          if (profileError && profileError.code === 'PGRST116') {
+            // Profile doesn't exist, create one
+            console.log('Creating new profile during auth change for user:', session.user.id);
+            const { data: newProfile, error: insertError } = await supabase
+              .from('profiles')
+              .insert({
+                id: session.user.id,
+                first_name: session.user.user_metadata?.first_name || '',
+                last_name: session.user.user_metadata?.last_name || '',
+                avatar_url: session.user.user_metadata?.avatar_url || null
+              })
+              .select()
+              .single();
 
-          setProfile(userProfile);
+            if (insertError) {
+              console.error('Failed to create profile during auth change:', insertError);
+              setError('Failed to create user profile. Please try refreshing the page.');
+              setProfile(null);
+            } else {
+              console.log('Profile created successfully during auth change:', newProfile);
+              setProfile(newProfile);
+            }
+          } else if (profileError) {
+            // Other database errors
+            console.error('Profile fetch error during auth change:', profileError);
+            setError('Failed to load user profile: ' + profileError.message);
+            setProfile(null);
+          } else {
+            // Profile found successfully
+            setProfile(userProfile);
+          }
         } else {
           setProfile(null);
         }
