@@ -84,7 +84,7 @@ describe('IdeaGenerator', () => {
 
     render(<IdeaGenerator onIdeasGenerated={mockOnIdeasGenerated} />);
 
-    fireEvent.change(screen.getByPlaceholderText(/e.g., the future of remote work/i), { // Corrected typo here
+    fireEvent.change(screen.getByPlaceholderText(/e.g., the future of remote work/i), {
       target: { value: 'Test Topic' },
     });
     fireEvent.click(screen.getByRole('button', { name: /generate ideas/i }));
