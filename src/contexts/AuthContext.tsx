@@ -11,6 +11,7 @@ type AuthContextType = {
   error: string | null;
   signOut: () => void;
   clearError: () => void;
+  retryProfileCreation: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
