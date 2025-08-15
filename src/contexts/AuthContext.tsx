@@ -43,24 +43,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             .eq('id', session.user.id)
             .single();
 
-          if (profileError && profileError.code !== 'PGRST116') {
-            console.warn('Profile fetch error:', profileError);
-            // Don't set error for missing profile, create one instead
-            const { error: insertError } = await supabase
+          if (profileError && profileError.code === 'PGRST116') {
+            // Profile doesn't exist, create one
+            console.log('Creating new profile for user:', session.user.id);
+            const { data: newProfile, error: insertError } = await supabase
               .from('profiles')
               .insert({
                 id: session.user.id,
                 first_name: session.user.user_metadata?.first_name || '',
                 last_name: session.user.user_metadata?.last_name || '',
                 avatar_url: session.user.user_metadata?.avatar_url || null
-              });
+              })
+              .select()
+              .single();
 
             if (insertError) {
               console.error('Failed to create profile:', insertError);
+              setError('Failed to create user profile. Please try refreshing the page.');
+              setProfile(null);
+            } else {
+              console.log('Profile created successfully:', newProfile);
+              setProfile(newProfile);
             }
+          } else if (profileError) {
+            // Other database errors
+            console.error('Profile fetch error:', profileError);
+            setError('Failed to load user profile: ' + profileError.message);
+            setProfile(null);
+          } else {
+            // Profile found successfully
+            setProfile(userProfile);
           }
-
-          setProfile(userProfile);
         }
         setError(null);
       } catch (err) {
