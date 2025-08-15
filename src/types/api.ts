@@ -1,3 +1,11 @@
+export interface Profile {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  avatar_url: string | null;
+  updated_at: string | null;
+}
+
 export interface SocialAccount {
   id: string;
   platform: string;
@@ -6,29 +14,26 @@ export interface SocialAccount {
   followers?: number;
 }
 
+export interface PostAnalytics {
+  views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+}
+
+export interface PostAuthor {
+  name: string;
+  avatarUrl?: string;
+}
+
 export interface Post {
   id: string;
   content: string;
   platforms: string[];
   status: 'published' | 'scheduled' | 'draft' | 'failed';
-  author: { name: string };
-  createdAt: string;
+  author: PostAuthor;
+  analytics?: PostAnalytics;
   scheduledDate?: string;
   publishedDate?: string;
-  analytics?: {
-    views: number;
-    likes: number;
-    comments: number;
-    shares: number;
-  };
-}
-
-export interface Subscription {
-  price_id: string;
-  subscription_status: 'active' | 'trialing' | 'past_due' | 'canceled' | 'unpaid';
-  current_period_start: number;
-  current_period_end: number;
-  payment_method_brand?: string;
-  payment_method_last4?: string;
-  cancel_at_period_end?: boolean;
+  createdAt: string;
 }

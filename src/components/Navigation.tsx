@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   Calendar, 
   Lightbulb, 
@@ -10,11 +10,17 @@ import {
   Home,
   PenTool,
   Share2,
-  CreditCard
+  CreditCard,
+  LogOut,
+  User as UserIcon
 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 const Navigation = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const { profile, signOut } = useAuth();
+  const navigate = useNavigate();
 
   const navItems = [
     { path: '/', icon: Home, label: 'Dashboard' },
@@ -28,6 +34,11 @@ const Navigation = () => {
     { path: '/billing', icon: CreditCard, label: 'Billing' },
   ];
 
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/login');
+  };
+
   return (
     <nav className="bg-white/80 backdrop-blur-sm border-b border-neutral-200/50 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -40,11 +51,12 @@ const Navigation = () => {
           </div>
           
           {/* Desktop Navigation */}
-          <div className="hidden md:flex space-x-1">
+          <div className="hidden md:flex items-center space-x-1">
             {navItems.map(({ path, icon: Icon, label }) => (
               <NavLink
                 key={path}
                 to={path}
+                end={path === '/'}
                 className={({ isActive }) =>
                   `flex items-center space-x-2 px-3 lg:px-4 py-2 rounded-xl text-sm font-medium transition-all duration-250 ${
                     isActive
@@ -57,10 +69,62 @@ const Navigation = () => {
                 <span className="hidden lg:inline">{label}</span>
               </NavLink>
             ))}
+            
+            {/* Profile Dropdown */}
+            <div className="relative ml-4">
+              <button onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)} className="flex items-center justify-center w-9 h-9 bg-neutral-100 rounded-full hover:bg-neutral-200 transition-colors">
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="User Avatar" className="w-full h-full rounded-full object-cover" />
+                ) : (
+                  <UserIcon className="w-5 h-5 text-neutral-600" />
+                )}
+              </button>
+              {isProfileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-neutral-100 py-1 z-50">
+                  <div className="px-4 py-2 border-b border-neutral-100">
+                    <p className="text-sm font-medium text-neutral-900 truncate">
+                      {profile?.first_name || 'User'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleSignOut}
+                    className="w-full text-left flex items-center space-x-2 px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 hover:text-red-600 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           
           {/* Mobile Menu Button */}
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center">
+             <div className="relative">
+              <button onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)} className="flex items-center justify-center w-9 h-9 bg-neutral-100 rounded-full hover:bg-neutral-200 transition-colors mr-2">
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="User Avatar" className="w-full h-full rounded-full object-cover" />
+                ) : (
+                  <UserIcon className="w-5 h-5 text-neutral-600" />
+                )}
+              </button>
+              {isProfileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-neutral-100 py-1 z-50">
+                   <div className="px-4 py-2 border-b border-neutral-100">
+                    <p className="text-sm font-medium text-neutral-900 truncate">
+                      {profile?.first_name || 'User'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleSignOut}
+                    className="w-full text-left flex items-center space-x-2 px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 hover:text-red-600 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 rounded-xl text-neutral-600 hover:text-sage hover:bg-sage/5 transition-all duration-250"
@@ -85,6 +149,7 @@ const Navigation = () => {
                   key={path}
                   to={path}
                   onClick={() => setIsMobileMenuOpen(false)}
+                  end={path === '/'}
                   className={({ isActive }) =>
                     `flex items-center space-x-3 px-3 py-3 rounded-xl text-base font-medium transition-all duration-250 ${
                       isActive

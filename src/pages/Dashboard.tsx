@@ -3,12 +3,16 @@ import QuickActions from '../components/dashboard/QuickActions';
 import RecentActivity from '../components/dashboard/RecentActivity';
 import ContentPillars from '../components/dashboard/ContentPillars';
 import UpcomingDeadlines from '../components/dashboard/UpcomingDeadlines';
+import { useAuth } from '../contexts/AuthContext';
 
 const Dashboard = () => {
+  const { profile } = useAuth();
+  const userName = profile?.first_name || 'there';
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div className="mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">Good morning, Sarah</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 mb-2">Good morning, {userName}</h1>
         <p className="text-sm sm:text-base text-neutral-600">Let's make today's content planning productive and strategic.</p>
       </div>
 
