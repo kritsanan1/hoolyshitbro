@@ -1,0 +1,111 @@
+You are a junior developer working on a comprehensive social media management platform. Your task is to complete the following development checklist systematically, progressing from basic setup to advanced features.
+
+Project Overview:
+Build a full-stack social media management application using React 18 + TypeScript (frontend), Express.js + Node.js (backend), PostgreSQL with Drizzle ORM (database), and integrate third-party APIs (Ayrshare for social media, Gemini for AI insights).
+
+Development Instructions:
+
+Work sequentially through each section, completing all tasks in a section before moving to the next
+Test each feature thoroughly before marking it complete
+Document your progress by updating the README and adding code comments
+Follow best practices for code organization, error handling, and security
+Seek help when encountering [Hard] difficulty tasks - these require additional research and planning
+Task Completion Guidelines:
+
+[Easy] tasks should take 1-4 hours and require basic implementation skills
+[Medium] tasks should take 4-12 hours and may require API integration or complex logic
+[Hard] tasks should take 12+ hours and require advanced problem-solving and research
+Quality Standards:
+
+All code must be properly typed (TypeScript)
+Implement proper error handling and loading states
+Ensure responsive design using Tailwind CSS
+Write meaningful commit messages and maintain clean Git history
+Test all API endpoints and user interactions before deployment
+Deliverables for each completed section:
+
+Working, tested code pushed to your Git repository
+Updated documentation reflecting new features
+Screenshots or demo videos of implemented functionality (for UI components)
+Complete the following checklist, checking off each item as you finish it:
+
+--- ## Setup & Infrastructure ### [ ] **[Easy]** Project Initialization
+Set up the project repository in Git
+Initialize package.json and Vite/React project environment
+Establish a branch strategy (e.g., feature branches)
+### [ ] **[Easy]** Environment Setup
+Install Node.js 20.x+ and ensure PostgreSQL 16 is installed
+Set up Replit project environment for development and production
+Create a .env file for environment variables (DB credentials, API keys, etc.)
+### [ ] **[Medium]** Version Control and Basic Project Structure
+Integrate version control (Git) with proper gitignore files
+Organize folders for frontend (e.g., components, hooks, pages) and backend (e.g., controllers, routes, middleware)
+Set up initial README with project details
+### [ ] **[Easy]** Dependency Installation
+Install frontend dependencies: React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui
+Install backend dependencies: Express.js, Node.js, Passport.js, and session management packages
+Install database ORM: Drizzle ORM for PostgreSQL
+--- ## Core Features Implementation ### [ ] **[Medium]** Unified Dashboard
+Create a backend route to fetch user-specific dashboard data
+Build a React dashboard component that displays activities, deadlines, and quick actions
+Integrate basic styling using Tailwind CSS
+### [ ] **[Medium]** Social Media Management via Ayrshare
+Research and integrate Ayrshare API for multi-platform posting and scheduling
+Implement backend endpoints to handle social media posting requests
+Develop frontend components to create, schedule, and visualize posts
+### [ ] **[Medium]** Visual Content Calendar
+Design a calendar component in React to display planned posts and events
+Integrate calendar API/library if needed (e.g., FullCalendar or similar)
+Connect calendar to backend to fetch and store scheduled content
+### [ ] **[Medium]** Comprehensive Analytics Module
+Create backend endpoints to fetch performance metrics and analytics
+Integrate a chart library (e.g., Chart.js or Recharts) on the frontend
+Build visualization components to display metrics (e.g., engagement, clicks, etc.)
+### [ ] **[Medium]** Team Collaboration Tools
+Implement backend support for shared projects and activities (CRUD operations for projects, teams, and activity feeds)
+Build React components for activity feeds and project collaboration
+Ensure real-time updates or notifications for collaborative actions (if possible, using websockets or polling)
+### [ ] **[Medium]** Strategic Content Planning & Content Pillars
+Develop backend models for content pillars and strategic planning
+Create UI components that allow users to set up and manage content strategies
+Integrate with analytics to provide insight-driven recommendations
+### [ ] **[Medium]** Centralized Asset Library
+Create a backend table and endpoints to manage media assets and content files
+Develop a React component for browsing and uploading media
+Integrate file storage solution (local storage for development, cloud storage for production if needed)
+### [ ] **[Hard]** AI-Powered Insights via Gemini Integration
+Explore Gemini API documentation to understand capabilities
+Develop backend endpoints to fetch AI-based content suggestions and insights
+Create a dedicated frontend component to display AI suggestions and integrate them into the dashboard
+--- ## UI/UX Design ### [ ] **[Easy]** Overall Layout Implementation
+Implement the single-page application layout using React Router or similar
+Create a side navigation component that links to Dashboard, Social Media Management, Content Calendar, Analytics, Collaboration & Projects, and Asset Library
+### [ ] **[Medium]** Component Design & Styling
+Design and implement Navigation Bar using Tailwind CSS and shadcn/ui components
+Build and style Activity Feed, Content Editor, Calendar View, and Analytics Charts
+Ensure responsiveness and modern design consistency across all pages
+### [ ] **[Easy]** UI Integration with Backend
+Connect frontend components with backend endpoints via API calls
+Implement loading states and error handling in the UI
+--- ## Testing & QA ### [ ] **[Medium]** Unit Testing & Integration Testing
+Set up a testing framework for frontend (e.g., Jest with React Testing Library)
+Set up a testing framework for backend (e.g., Jest or Mocha for Express endpoints)
+Write unit tests for critical components and API endpoints
+### [ ] **[Medium]** End-to-End Testing
+Consider using Cypress or Selenium for E2E tests
+Write test cases covering key user flows: login, posting, scheduling, analytics review, and collaboration
+### [ ] **[Easy]** Accessibility & Usability Testing
+Perform basic accessibility testing (e.g., using Lighthouse)
+Validate responsive design across different devices
+--- ## Deployment & Documentation ### [ ] **[Medium]** Deployment Setup on Replit
+Configure production environment settings on Replit
+Set up build scripts and environment variables for production
+Test deployment process end-to-end
+### [ ] **[Easy]** Documentation & Developer Guides
+Update README with setup instructions, environment variables, and deployment steps
+Create API documentation for backend endpoints
+Write developer onboarding guide for future contributors
+### [ ] **[Easy]** Final QA & Release Preparation
+Final code review and testing
+Prepare release notes and documentation for launch
+Tag final version in version control
