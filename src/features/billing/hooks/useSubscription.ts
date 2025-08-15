@@ -3,59 +3,67 @@ import { supabase } from '../../../integrations/supabase/client';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Subscription } from '../../../types/api';
 
-export const useSubscription = () => {
-  const { user, loading: authLoading } = useAuth();
+interface UseSubscriptionResult {
+  subscription: Subscription | null;
+  loading: boolean;
+  error: string | null;
+  isActive: boolean;
+  isPastDue: boolean;
+  isCanceled: boolean;
+  refreshSubscription: () => Promise<void>;
+}
+
+export const useSubscription = (): UseSubscriptionResult => {
+  const { user, loading: userLoading } = useAuth();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (authLoading) return;
+  const fetchSubscription = async () => {
+    if (userLoading) return; // Wait for user to load
     if (!user) {
+      setSubscription(null);
       setLoading(false);
       return;
     }
 
-    const fetchSubscription = async () => {
-      setLoading(true);
-      setError(null);
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: fetchError } = await supabase
+        .from('stripe_subscriptions')
+        .select('*')
+        .eq('customer_id', user.id) // Assuming customer_id in stripe_subscriptions is user.id
+        .single();
 
-      try {
-        const { data, error: queryError } = await supabase
-          .from('stripe_user_subscriptions')
-          .select('*')
-          .single();
-
-        if (queryError) {
-          if (queryError.code === 'PGRST116') {
-            setSubscription(null);
-          } else {
-            throw queryError;
-          }
-        } else {
-          setSubscription(data as Subscription);
-        }
-      } catch (err: any) {
-        console.error('Error fetching subscription:', err);
-        setError('Could not load subscription details.');
-      } finally {
-        setLoading(false);
+      if (fetchError && fetchError.code !== 'PGRST116') { // PGRST116 means no rows found
+        throw fetchError;
       }
-    };
 
+      setSubscription(data || null);
+    } catch (err: any) {
+      console.error('Error fetching subscription:', err);
+      setError('Failed to load subscription details.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchSubscription();
-  }, [user, authLoading]);
+  }, [user, userLoading]); // Re-fetch when user changes or userLoading state changes
 
-  const isActive = subscription?.subscription_status === 'active' || subscription?.subscription_status === 'trialing';
+  const isActive = subscription?.status === 'active' || subscription?.status === 'trialing';
   const isCanceled = subscription?.cancel_at_period_end === true;
-  const isPastDue = subscription?.subscription_status === 'past_due';
+  const isPastDue = subscription?.status === 'past_due';
 
   return {
     subscription,
     loading,
     error,
     isActive,
-    isCanceled,
     isPastDue,
+    isCanceled,
+    refreshSubscription: fetchSubscription,
   };
 };

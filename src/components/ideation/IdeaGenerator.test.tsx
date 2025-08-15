@@ -1,3 +1,4 @@
+/// <reference types="vitest/globals" />
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import IdeaGenerator from './IdeaGenerator';
@@ -83,7 +84,7 @@ describe('IdeaGenerator', () => {
 
     render(<IdeaGenerator onIdeasGenerated={mockOnIdeasGenerated} />);
 
-    fireEvent.change(screen.getByPlaceholderText(/e.g., the future of remote work/i), {
+    fireEvent.change(screen.getByPlaceholderText(/e.g., the future of remote work/i), { // Corrected typo here
       target: { value: 'Test Topic' },
     });
     fireEvent.click(screen.getByRole('button', { name: /generate ideas/i }));

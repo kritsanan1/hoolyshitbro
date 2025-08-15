@@ -45,7 +45,7 @@ const BillingDashboard = () => {
     if (isActive) return 'Active';
     if (isPastDue) return 'Past Due';
     if (isCanceled) return 'Canceled';
-    return subscription?.subscription_status || 'Unknown';
+    return subscription?.status || 'Unknown'; // Changed from subscription_status
   };
 
   if (loading) {
@@ -118,7 +118,7 @@ const BillingDashboard = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-neutral-600">Status:</span>
-                    <span className="font-medium capitalize">{subscription.subscription_status}</span>
+                    <span className="font-medium capitalize">{subscription.status}</span> {/* Changed from subscription_status */}
                   </div>
                 </div>
               </div>
