@@ -47,3 +47,14 @@ export interface Subscription {
   payment_method_brand: string | null;
   payment_method_last4: string | null;
 }
+
+export interface Asset {
+  id: string;
+  user_id: string;
+  name: string;
+  type: string;
+  size: number;
+  url: string;
+  created_at: string;
+  updated_at: string;
+}

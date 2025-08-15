@@ -1,26 +1,58 @@
-import { useState } from 'react';
-import { Search, Filter, Grid3X3, List, Plus } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Filter, Grid3X3, List, Loader2 } from 'lucide-react';
 import AssetGrid from '../components/library/AssetGrid';
 import AssetList from '../components/library/AssetList';
 import FolderTree from '../components/library/FolderTree';
+import AssetUploader from '../components/library/AssetUploader';
+import ErrorMessage from '../components/ui/ErrorMessage';
+import { supabase } from '../integrations/supabase/client';
+import { Asset } from '../types/api';
 
 const Library = () => {
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [searchTerm, setSearchTerm] = useState('');
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchAssets = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error: fetchError } = await supabase
+        .from('assets')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (fetchError) throw fetchError;
+      setAssets(data || []);
+    } catch (err: any) {
+      console.error('Error fetching assets:', err);
+      setError('Failed to load your assets. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssets();
+  }, []);
+
+  const filteredAssets = assets.filter(asset =>
+    asset.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-neutral-900 mb-2">Content Library</h1>
-          <p className="text-neutral-600">Organize and manage your content assets, templates, and resources</p>
+          <p className="text-neutral-600">Organize and manage your content assets</p>
         </div>
-        
-        <button className="bg-sage text-white px-6 py-3 rounded-xl font-medium hover:bg-sage/90 transition-colors duration-200 flex items-center space-x-2 shadow-soft">
-          <Plus className="w-4 h-4" />
-          <span>Add Content</span>
-        </button>
       </div>
+
+      {/* Uploader */}
+      <AssetUploader onUploadComplete={fetchAssets} />
 
       {/* Search and Filters */}
       <div className="bg-white rounded-2xl p-6 shadow-soft border border-neutral-100 mb-6">
@@ -32,7 +64,7 @@ const Library = () => {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search content, templates, and assets..."
+                placeholder="Search assets..."
                 className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:ring-2 focus:ring-sage/20 focus:border-sage transition-all duration-200"
               />
             </div>
@@ -71,7 +103,15 @@ const Library = () => {
         </div>
         
         <div className="lg:col-span-3">
-          {view === 'grid' ? <AssetGrid /> : <AssetList />}
+          {loading ? (
+            <div className="flex items-center justify-center h-64">
+              <Loader2 className="w-8 h-8 animate-spin text-sage" />
+            </div>
+          ) : error ? (
+            <ErrorMessage message={error} onRetry={fetchAssets} />
+          ) : (
+            view === 'grid' ? <AssetGrid assets={filteredAssets} /> : <AssetList assets={filteredAssets} />
+          )}
         </div>
       </div>
     </div>
