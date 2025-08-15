@@ -1,5 +1,5 @@
 import React from 'react';
-import { MoreHorizontal, Eye, Heart, MessageCircle, Share, Calendar } from 'lucide-react';
+import { MoreHorizontal, Eye, Calendar } from 'lucide-react';
 import { Post } from '../../types/api';
 import ErrorMessage from '../ui/ErrorMessage';
 import { ListSkeleton } from '../ui/SkeletonLoader';
@@ -45,22 +45,13 @@ const RecentPosts: React.FC<RecentPostsProps> = ({
   };
 
   const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
     return new Date(dateString).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
     });
-  };
-
-  const formatNumber = (num: number) => {
-    if (num >= 1000000) {
-      return `${(num / 1000000).toFixed(1)}M`;
-    }
-    if (num >= 1000) {
-      return `${(num / 1000).toFixed(1)}K`;
-    }
-    return num.toString();
   };
 
   return (
@@ -123,45 +114,13 @@ const RecentPosts: React.FC<RecentPostsProps> = ({
               </div>
 
               {post.analytics && post.status === 'published' && (
-                <div className="grid grid-cols-4 gap-4 pt-3 border-t border-neutral-100">
-                  <div className="text-center">
-                    <div className="flex items-center justify-center space-x-1 text-neutral-500 mb-1">
-                      <Eye className="w-3 h-3" />
-                      <span className="text-xs">Views</span>
-                    </div>
-                    <div className="font-semibold text-neutral-900 text-sm">
-                      {formatNumber(post.analytics.views)}
-                    </div>
+                <div className="flex items-center pt-3 border-t border-neutral-100">
+                  <div className="flex items-center space-x-1 text-neutral-500">
+                    <Eye className="w-3 h-3" />
+                    <span className="text-xs">Clicks:</span>
                   </div>
-                  
-                  <div className="text-center">
-                    <div className="flex items-center justify-center space-x-1 text-neutral-500 mb-1">
-                      <Heart className="w-3 h-3" />
-                      <span className="text-xs">Likes</span>
-                    </div>
-                    <div className="font-semibold text-neutral-900 text-sm">
-                      {formatNumber(post.analytics.likes)}
-                    </div>
-                  </div>
-                  
-                  <div className="text-center">
-                    <div className="flex items-center justify-center space-x-1 text-neutral-500 mb-1">
-                      <MessageCircle className="w-3 h-3" />
-                      <span className="text-xs">Comments</span>
-                    </div>
-                    <div className="font-semibold text-neutral-900 text-sm">
-                      {formatNumber(post.analytics.comments)}
-                    </div>
-                  </div>
-                  
-                  <div className="text-center">
-                    <div className="flex items-center justify-center space-x-1 text-neutral-500 mb-1">
-                      <Share className="w-3 h-3" />
-                      <span className="text-xs">Shares</span>
-                    </div>
-                    <div className="font-semibold text-neutral-900 text-sm">
-                      {formatNumber(post.analytics.shares)}
-                    </div>
+                  <div className="font-semibold text-neutral-900 text-sm ml-2">
+                    {post.analytics.views}
                   </div>
                 </div>
               )}

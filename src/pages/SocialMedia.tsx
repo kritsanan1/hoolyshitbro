@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Settings, Zap, Calendar, BarChart3 } from 'lucide-react';
-import { useApi, useApiMutation } from '../hooks/useApi';
-import { SocialAccount, Post } from '../types/api';
+import { SocialAccount, Post, PostAuthor } from '../types/api';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
@@ -10,41 +9,111 @@ import SocialAccountCard from '../components/social/SocialAccountCard';
 import PostComposer from '../components/social/PostComposer';
 import RecentPosts from '../components/social/RecentPosts';
 import PostingQueue from '../components/social/PostingQueue';
+import { supabase } from '../integrations/supabase/client';
+import { useAuth } from '../contexts/AuthContext';
 
 const SocialMedia = () => {
+  const { profile } = useAuth();
   const [showComposer, setShowComposer] = useState(false);
-  
-  // API hooks for data fetching
-  const { 
-    data: accounts, 
-    loading: accountsLoading, 
-    error: accountsError, 
-    refetch: refetchAccounts 
-  } = useApi<SocialAccount[]>('/social/accounts');
-  
-  const { 
-    data: recentPosts, 
-    loading: postsLoading, 
-    error: postsError, 
-    refetch: refetchPosts 
-  } = useApi<Post[]>('/social/posts/recent');
-  
-  const { 
-    data: queuedPosts, 
-    loading: queueLoading, 
-    error: queueError, 
-    refetch: refetchQueue 
-  } = useApi<Post[]>('/social/posts/queue');
 
-  const { mutate: createPost, loading: creatingPost } = useApiMutation<Post>();
+  const [accounts, setAccounts] = useState<SocialAccount[] | null>(null);
+  const [accountsLoading, setAccountsLoading] = useState(true);
+  const [accountsError, setAccountsError] = useState<string | null>(null);
+
+  const [recentPosts, setRecentPosts] = useState<Post[] | null>(null);
+  const [queuedPosts, setQueuedPosts] = useState<Post[] | null>(null);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [postsError, setPostsError] = useState<string | null>(null);
+
+  const [creatingPost, setCreatingPost] = useState(false);
+
+  const mapAyrshareProfileToAccount = (ayrshareProfile: any): SocialAccount => ({
+    id: ayrshareProfile.profileKey,
+    platform: ayrshareProfile.socialNetwork.toLowerCase(),
+    username: ayrshareProfile.title,
+    isConnected: true,
+    followers: ayrshareProfile.followers || 0,
+  });
+
+  const mapAyrshareHistoryToPost = (historyItem: any, author: PostAuthor): Post => {
+    let status: Post['status'] = 'draft';
+    if (historyItem.status === 'success') status = 'published';
+    if (historyItem.status === 'scheduled') status = 'scheduled';
+    if (historyItem.status === 'error') status = 'failed';
+
+    return {
+      id: historyItem.id,
+      content: historyItem.post,
+      platforms: historyItem.platforms,
+      status: status,
+      author: author,
+      scheduledDate: historyItem.scheduleDate,
+      publishedDate: historyItem.publishedDate,
+      createdAt: historyItem.createdDate,
+      analytics: {
+        views: historyItem.clicks || 0, // Using clicks as views for now
+        likes: 0,
+        comments: 0,
+        shares: 0,
+      },
+    };
+  };
+
+  const fetchAllData = async () => {
+    if (!profile) return;
+
+    setAccountsLoading(true);
+    setPostsLoading(true);
+    setAccountsError(null);
+    setPostsError(null);
+
+    // Fetch accounts
+    const { data: accountsData, error: accountsErrorData } = await supabase.functions.invoke('ayrshare-accounts');
+    if (accountsErrorData || !accountsData.profiles) {
+      setAccountsError('Failed to load social accounts. Please ensure your Ayrshare API key is set correctly.');
+    } else {
+      const mappedAccounts = accountsData.profiles.map(mapAyrshareProfileToAccount);
+      setAccounts(mappedAccounts);
+    }
+    setAccountsLoading(false);
+
+    // Fetch posts
+    const { data: historyData, error: historyErrorData } = await supabase.functions.invoke('ayrshare-history');
+    if (historyErrorData || !historyData.history) {
+      setPostsError('Failed to load posts. Please ensure your Ayrshare API key is set correctly.');
+    } else {
+      const author = { 
+        name: `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'User',
+        avatarUrl: profile.avatar_url || undefined,
+      };
+      const allPosts: Post[] = historyData.history.map((p: any) => mapAyrshareHistoryToPost(p, author));
+      
+      const recent = allPosts.filter(p => p.status === 'published' || p.status === 'failed').sort((a, b) => new Date(b.publishedDate!).getTime() - new Date(a.publishedDate!).getTime());
+      const queued = allPosts.filter(p => p.status === 'scheduled').sort((a, b) => new Date(a.scheduledDate!).getTime() - new Date(b.scheduledDate!).getTime());
+
+      setRecentPosts(recent);
+      setQueuedPosts(queued);
+    }
+    setPostsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchAllData();
+  }, [profile]);
 
   const handleCreatePost = async (postData: any) => {
-    const result = await createPost('/social/posts', postData);
-    if (result?.success) {
+    setCreatingPost(true);
+    const { error } = await supabase.functions.invoke('ayrshare-post', {
+      body: postData,
+    });
+
+    if (error) {
+      alert('Failed to create post. Please try again.');
+    } else {
       setShowComposer(false);
-      refetchPosts();
-      refetchQueue();
+      await fetchAllData();
     }
+    setCreatingPost(false);
   };
 
   const connectedAccounts = accounts?.filter(account => account.isConnected) || [];
@@ -112,7 +181,7 @@ const SocialMedia = () => {
               </div>
               <div>
                 <div className="text-xl sm:text-2xl font-bold text-neutral-900">
-                  {queueLoading ? <LoadingSpinner size="sm" /> : queuedPosts?.length || 0}
+                  {postsLoading ? <LoadingSpinner size="sm" /> : queuedPosts?.length || 0}
                 </div>
                 <div className="text-xs sm:text-sm text-neutral-600">Scheduled Posts</div>
               </div>
@@ -141,7 +210,7 @@ const SocialMedia = () => {
           {accountsError && (
             <ErrorMessage 
               message={accountsError} 
-              onRetry={refetchAccounts}
+              onRetry={fetchAllData}
               className="mb-6"
             />
           )}
@@ -158,7 +227,7 @@ const SocialMedia = () => {
                 <SocialAccountCard 
                   key={account.id} 
                   account={account}
-                  onRefresh={refetchAccounts}
+                  onRefresh={fetchAllData}
                 />
               ))}
             </div>
@@ -179,16 +248,16 @@ const SocialMedia = () => {
               posts={recentPosts}
               loading={postsLoading}
               error={postsError}
-              onRefresh={refetchPosts}
+              onRefresh={fetchAllData}
             />
           </div>
           
           <div className="space-y-6 lg:space-y-8">
             <PostingQueue 
               posts={queuedPosts}
-              loading={queueLoading}
-              error={queueError}
-              onRefresh={refetchQueue}
+              loading={postsLoading}
+              error={postsError}
+              onRefresh={fetchAllData}
             />
           </div>
         </div>

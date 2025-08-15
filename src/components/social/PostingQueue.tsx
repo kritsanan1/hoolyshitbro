@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Clock, MoreHorizontal, Play, Pause } from 'lucide-react';
+import { Calendar, Clock, MoreHorizontal } from 'lucide-react';
 import { Post } from '../../types/api';
 import ErrorMessage from '../ui/ErrorMessage';
 import { ListSkeleton } from '../ui/SkeletonLoader';
@@ -29,35 +29,16 @@ const PostingQueue: React.FC<PostingQueueProps> = ({
     return icons[platform] || '📱';
   };
 
-  const formatScheduledTime = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInHours = (date.getTime() - now.getTime()) / (1000 * 60 * 60);
-    
-    if (diffInHours < 24) {
-      return `${Math.round(diffInHours)}h`;
-    } else if (diffInHours < 168) { // 7 days
-      return `${Math.round(diffInHours / 24)}d`;
-    } else {
-      return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-      });
-    }
-  };
-
   const getTimeUntilPost = (dateString: string) => {
+    if (!dateString) return 'N/A';
     const date = new Date(dateString);
     const now = new Date();
     const diffInMinutes = (date.getTime() - now.getTime()) / (1000 * 60);
     
-    if (diffInMinutes < 60) {
-      return `${Math.round(diffInMinutes)}m`;
-    } else if (diffInMinutes < 1440) { // 24 hours
-      return `${Math.round(diffInMinutes / 60)}h`;
-    } else {
-      return `${Math.round(diffInMinutes / 1440)}d`;
-    }
+    if (diffInMinutes < 1) return 'now';
+    if (diffInMinutes < 60) return `${Math.round(diffInMinutes)}m`;
+    if (diffInMinutes < 1440) return `${Math.round(diffInMinutes / 60)}h`;
+    return `${Math.round(diffInMinutes / 1440)}d`;
   };
 
   return (
@@ -120,12 +101,6 @@ const PostingQueue: React.FC<PostingQueueProps> = ({
                 
                 <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                   <button className="p-1 hover:bg-neutral-100 rounded-lg transition-colors duration-200">
-                    <Play className="w-3 h-3 text-emerald-600" />
-                  </button>
-                  <button className="p-1 hover:bg-neutral-100 rounded-lg transition-colors duration-200">
-                    <Pause className="w-3 h-3 text-amber-600" />
-                  </button>
-                  <button className="p-1 hover:bg-neutral-100 rounded-lg transition-colors duration-200">
                     <MoreHorizontal className="w-3 h-3 text-neutral-500" />
                   </button>
                 </div>
@@ -134,9 +109,6 @@ const PostingQueue: React.FC<PostingQueueProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs text-neutral-500">
                   By {post.author.name}
-                </span>
-                <span className="text-xs font-medium text-sage">
-                  {formatScheduledTime(post.scheduledDate!)}
                 </span>
               </div>
             </div>

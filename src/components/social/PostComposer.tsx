@@ -22,11 +22,11 @@ const PostComposer: React.FC<PostComposerProps> = ({
   const [scheduledTime, setScheduledTime] = useState('');
   const [mediaUrls] = useState<string[]>([]);
 
-  const handlePlatformToggle = (platformId: string) => {
+  const handlePlatformToggle = (platform: string) => {
     setSelectedPlatforms(prev => 
-      prev.includes(platformId)
-        ? prev.filter(id => id !== platformId)
-        : [...prev, platformId]
+      prev.includes(platform)
+        ? prev.filter(p => p !== platform)
+        : [...prev, platform]
     );
   };
 
@@ -38,12 +38,12 @@ const PostComposer: React.FC<PostComposerProps> = ({
     }
 
     const postData = {
-      content: content.trim(),
+      post: content.trim(),
       platforms: selectedPlatforms,
-      scheduledDate: scheduledDate && scheduledTime 
-        ? `${scheduledDate}T${scheduledTime}:00.000Z` 
-        : null,
-      mediaUrls: mediaUrls.filter(url => url.trim()),
+      scheduleDate: scheduledDate && scheduledTime 
+        ? new Date(`${scheduledDate}T${scheduledTime}`).toISOString()
+        : undefined,
+      media_urls: mediaUrls.filter(url => url.trim()),
     };
 
     await onSubmit(postData);
@@ -124,9 +124,9 @@ const PostComposer: React.FC<PostComposerProps> = ({
                 <button
                   key={account.id}
                   type="button"
-                  onClick={() => handlePlatformToggle(account.id)}
+                  onClick={() => handlePlatformToggle(account.platform)}
                   className={`p-3 border-2 rounded-xl transition-all duration-200 ${
-                    selectedPlatforms.includes(account.id)
+                    selectedPlatforms.includes(account.platform)
                       ? `${getPlatformColor(account.platform)} border-opacity-100`
                       : 'border-neutral-200 hover:border-neutral-300'
                   }`}
