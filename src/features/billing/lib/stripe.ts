@@ -1,48 +1,37 @@
-export interface Plan {
-  name: string;
-  price: string;
-  priceId: string;
-  features: string[];
-}
-
-interface SubscriptionPlans {
-  [key: string]: Plan;
-}
-
-export const SUBSCRIPTION_PLANS: SubscriptionPlans = {
+export const SUBSCRIPTION_PLANS = {
   STARTER: {
     name: 'Starter',
-    price: '$29',
-    priceId: 'price_starter_monthly', // Replace with your actual Price ID
+    price: '$19',
+    priceId: 'REPLACE_WITH_YOUR_STARTER_PRICE_ID',
     features: [
       '5 Social Accounts',
+      '50 Scheduled Posts/Month',
       'Content Calendar',
       'Basic Analytics',
-      '1 Team Member',
     ],
   },
   PROFESSIONAL: {
     name: 'Professional',
-    price: '$79',
-    priceId: 'price_professional_monthly', // Replace with your actual Price ID
+    price: '$49',
+    priceId: 'REPLACE_WITH_YOUR_PROFESSIONAL_PRICE_ID',
     features: [
       '15 Social Accounts',
-      'Advanced Content Calendar',
-      'Detailed Analytics',
-      '5 Team Members',
-      'Content Ideation Tools',
+      'Unlimited Scheduled Posts',
+      'AI Content Generator',
+      'Advanced Analytics',
+      'Team Collaboration (3 users)',
     ],
   },
   ENTERPRISE: {
     name: 'Enterprise',
     price: 'Custom',
-    priceId: 'price_enterprise_monthly', // Replace with your actual Price ID
+    priceId: '',
     features: [
       'Unlimited Social Accounts',
-      'Full Collaboration Suite',
-      'Custom Reporting',
-      'Dedicated Support',
-      'Advanced Security',
+      'Dedicated Account Manager',
+      'Custom Integrations',
+      'Advanced Security & SSO',
+      'Priority Support',
     ],
   },
 };

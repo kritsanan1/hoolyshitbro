@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../integrations/supabase/client';
-import { Subscription } from '../../../types/api';
 import { useAuth } from '../../../contexts/AuthContext';
+import { Subscription } from '../../../types/api';
 
 export const useSubscription = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
     if (!user) {
       setLoading(false);
       return;
@@ -20,42 +21,41 @@ export const useSubscription = () => {
       setError(null);
 
       try {
-        const { data, error: fetchError } = await supabase
+        const { data, error: queryError } = await supabase
           .from('stripe_user_subscriptions')
           .select('*')
           .single();
 
-        if (fetchError) {
-          if (fetchError.code === 'PGRST116') {
-            // This means no subscription was found, which is not an error.
+        if (queryError) {
+          if (queryError.code === 'PGRST116') {
             setSubscription(null);
           } else {
-            throw fetchError;
+            throw queryError;
           }
         } else {
           setSubscription(data as Subscription);
         }
-      } catch (e: any) {
-        setError('Failed to load subscription details.');
-        console.error('Error fetching subscription:', e);
+      } catch (err: any) {
+        console.error('Error fetching subscription:', err);
+        setError('Could not load subscription details.');
       } finally {
         setLoading(false);
       }
     };
 
     fetchSubscription();
-  }, [user]);
+  }, [user, authLoading]);
 
   const isActive = subscription?.subscription_status === 'active' || subscription?.subscription_status === 'trialing';
+  const isCanceled = subscription?.cancel_at_period_end === true;
   const isPastDue = subscription?.subscription_status === 'past_due';
-  const isCanceled = subscription?.subscription_status === 'canceled' || subscription?.cancel_at_period_end;
 
   return {
     subscription,
     loading,
     error,
     isActive,
-    isPastDue,
     isCanceled,
+    isPastDue,
   };
 };
