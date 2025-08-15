@@ -126,6 +126,15 @@ const OAuthDebug = () => {
                   <AlertCircle className="w-3 h-3 text-orange-500" />
                 )}
                 <span>Profile: {debugInfo?.profile?.hasProfile ? 'Created' : 'Missing'}</span>
+                {!debugInfo?.profile?.hasProfile && session && (
+                  <button
+                    onClick={retryProfileCreation}
+                    disabled={loading}
+                    className="text-xs bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600 disabled:opacity-50"
+                  >
+                    Retry
+                  </button>
+                )}
               </div>
               {debugInfo?.profile?.firstName && (
                 <div className="flex items-center space-x-2">
