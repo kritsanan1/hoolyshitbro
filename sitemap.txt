@@ -1,0 +1,12 @@
+# Application Sitemap
+
+/
+/social
+/calendar
+/ideation
+/strategy
+/library
+/analytics
+/collaboration
+/pricing
+/billing

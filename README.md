@@ -1,146 +1,126 @@
-# Project Name: CSM Smart Connect
+# SocialFlow - Content Strategy & Management Platform
 
-## Description
-CSM Smart Connect is a cutting-edge Customer Success Management application that integrates social media management, allowing teams to efficiently handle content creation, scheduling, and analytics.
+SocialFlow is a modern, all-in-one platform designed to help content creators, marketers, and teams plan, create, and analyze their content strategy. It provides tools for social media management, editorial calendaring, ideation, and team collaboration.
 
-## Primary Goals
-- Streamline customer success management and social media activities.
-- Provide a unified dashboard for managing tasks, deadlines, and quick actions.
-- Enable seamless multi-platform social media posting and scheduling with Ayrshare.
-- Offer comprehensive analytics for performance metrics and insights.
-- Facilitate team collaboration with shared projects, activity feeds, and strategic planning tools.
-- Centralize media and content management with an asset library.
-- Utilize AI for content suggestions and insights via Gemini integration.
+## Table of Contents
 
-----------------------------------------------------
+1.  [Tech Stack](#tech-stack)
+2.  [Technical Requirements](#technical-requirements)
+3.  [Installation Guide](#installation-guide)
+4.  [Development Guidelines](#development-guidelines)
+5.  [Deployment Process](#deployment-process)
 
-## Tech Stack & Environment
+---
 
-**Frontend:** Vite + React 18 + TypeScript + Tailwind CSS + shadcn/ui
+## Tech Stack
 
-**Backend:** Express.js + Node.js + Passport.js (with session management)
+-   **Framework**: React 18 (with Vite)
+-   **Language**: TypeScript
+-   **Styling**: Tailwind CSS with shadcn/ui components
+-   **Routing**: React Router DOM
+-   **Backend**: Supabase (Database, Auth, Edge Functions)
+-   **Payments**: Stripe (integrated via Supabase)
+-   **Icons**: Lucide React
+-   **Drag & Drop**: React DnD
 
-**Database:** PostgreSQL with Drizzle ORM
+---
 
-**Target Platform:** Single-Page Application
+## Technical Requirements
 
-**Framework Versions & Config:** Latest stable versions
+### Prerequisites
 
-**Deployment Environment:** Replit (for development and production)
+-   **Node.js**: `v18.x` or later
+-   **npm**: `v9.x` or later (or `yarn` / `pnpm`)
+-   **Supabase Account**: A Supabase project is required for backend services.
+-   **Stripe Account**: A Stripe account is needed for billing and subscription features.
 
-**Prerequisites:** Node.js 20.x or higher, PostgreSQL 16, Replit account
+### Environment Variables
 
-----------------------------------------------------
+Create a `.env` file in the root of the project by copying the `.env.example` file. Populate it with your credentials.
 
-## Stripe Integration Setup
+| Variable                  | Description                                        | Example                                           |
+| ------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| `VITE_SUPABASE_URL`       | The unique URL for your Supabase project.          | `https://<project-id>.supabase.co`                |
+| `VITE_SUPABASE_ANON_KEY`  | The anonymous (public) key for your Supabase project. | `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`          |
 
-### 1. Stripe Account Setup
-1. Create a Stripe account at https://stripe.com
-2. Get your API keys from the Stripe Dashboard
-3. Create your products and prices in the Stripe Dashboard
-4. Update the price IDs in `src/lib/stripe.ts`
+---
 
-### 2. Environment Variables
-Copy `.env.example` to `.env` and fill in your Stripe keys:
-```
-VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-```
+## Installation Guide
 
-### 3. Webhook Configuration
-1. In your Stripe Dashboard, go to Webhooks
-2. Add endpoint: `https://your-project.supabase.co/functions/v1/stripe-webhook`
-3. Select these events:
-   - `customer.subscription.created`
-   - `customer.subscription.updated`
-   - `customer.subscription.deleted`
-   - `invoice.payment_succeeded`
-   - `invoice.payment_failed`
-   - `checkout.session.completed`
-4. Copy the webhook secret to your environment variables
+1.  **Clone the repository:**
+    ```bash
+    git clone <repository-url>
+    cd <project-directory>
+    ```
 
-### 4. Supabase Edge Functions
-Deploy the edge functions to Supabase:
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
+
+3.  **Set up environment variables:**
+    Create a `.env` file in the project root and add your Supabase credentials as described above.
+
+4.  **Run the development server:**
+    ```bash
+    npm run dev
+    ```
+    The application will be available at `http://localhost:5173`.
+
+---
+
+## Development Guidelines
+
+### Code Style
+
+This project follows standard TypeScript and React conventions, enforced by ESLint and Prettier. Please run the linter before committing changes:
 ```bash
-supabase functions deploy create-checkout-session
-supabase functions deploy create-portal-session
-supabase functions deploy stripe-webhook
+npm run lint
 ```
 
-### 5. Database Schema
-The required Stripe tables are already included in your database schema:
-- `stripe_customers`
-- `stripe_subscriptions`
-- `stripe_orders`
-- Views: `stripe_user_subscriptions`, `stripe_user_orders`
+### Git Workflow
 
-----------------------------------------------------
+-   **Branch Naming:** Branches should follow the format `[type]/[ticket-number]-[description]`.
+    -   `feat/TICKET-123-add-billing-dashboard`
+    -   `fix/TICKET-124-resolve-login-bug`
+    -   `docs/TICKET-125-update-readme`
 
-## Requirements & Features
+-   **Commits:** Follow the [Conventional Commits](https://www.conventionalcommits.org/) specification.
 
-### Core Features:
-- Unified dashboard for activities, deadlines, and quick actions.
-- Multi-platform social media posting, scheduling, and analytics via Ayrshare.
-- Visual content calendar for planning and scheduling.
-- Comprehensive analytics for performance metrics and insights.
-- Team collaboration tools with shared projects and activity feeds.
-- Strategic content planning tools and content pillars.
-- Centralized asset library for media and content management.
-- AI-powered insights through Gemini integration for content suggestions.
+### Pull Request (PR) Process
 
-### User Flows
-- Users log in to access their personalized dashboard.
-- Create and schedule posts across multiple platforms with Ayrshare.
-- Collaborate on shared projects, viewing activity feeds and updates.
-- Analyze performance metrics through detailed analytics.
-- Plan and schedule content visually on the calendar.
-- Access the asset library for managing content and media.
-- Receive AI-generated insights and suggestions for content strategy.
+1.  Create a new branch from the `main` branch.
+2.  Implement your changes and commit them.
+3.  Push your branch to the remote repository.
+4.  Open a Pull Request against the `main` branch.
+5.  Fill out the PR template, including a summary of changes, testing steps, and any relevant screenshots.
+6.  Ensure all automated checks (CI) pass.
+7.  Assign at least one reviewer. Once approved, the PR can be merged.
 
-### Business Rules
-- User authentication and session management are handled by Passport.js.
-- Access control is implemented to manage user roles and permissions.
-- Data integrity and consistency are maintained across all modules.
+---
 
-----------------------------------------------------
+## Deployment Process
 
-## UI/UX Design
+This application is a standard Vite-based React app and can be deployed to any platform that supports static site hosting or Node.js environments.
 
-### Layout
-- Single-page application layout with a main dashboard interface.
-- Side navigation for easy access to different modules and features.
+### Recommended Platforms
 
-### Look & Feel
-- Modern, clean design with intuitive navigation.
-- Consistent use of Tailwind CSS for styling and responsiveness.
+-   Vercel
+-   Netlify
+-   AWS Amplify
+-   Render
 
-### Pages
-- Dashboard
-- Social Media Management
-- Content Calendar
-- Analytics
-- Collaboration & Projects
-- Asset Library
+### General Build Steps
 
-### Components
-- Navigation Bar
-- Activity Feed
-- Content Editor
-- Calendar View
-- Analytics Charts
+1.  **Build the application:**
+    ```bash
+    npm run build
+    ```
+    This command creates a production-ready `dist/` directory.
 
-----------------------------------------------------
+2.  **Deploy the `dist` directory:**
+    Upload the contents of the `dist/` directory to your hosting provider. Configure the provider to serve `index.html` as the entry point and handle client-side routing by redirecting all requests to `index.html`.
 
-## Data Model & Supabase Setup
+### Environment Variables in Production
 
-### Database Schema
-- Tables for Users, Projects, Posts, Media Assets, Analytics, and Teams.
-- Relationships between users and teams, projects, and content.
-
-### Row-Level Security
-Enabled by default
-
-### Auth Requirements
-- User authentication with roles and permissions managed via Passport.js.
-- Session management for user authentication persistence.
+Ensure that your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` environment variables are also set in your hosting provider's deployment settings.
