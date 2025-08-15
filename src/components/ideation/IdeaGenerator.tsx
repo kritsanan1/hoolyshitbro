@@ -37,7 +37,7 @@ const IdeaGenerator = ({ onIdeasGenerated }: IdeaGeneratorProps) => {
 
     } catch (err: any) {
       console.error('Error generating ideas:', err);
-      setError('Failed to generate ideas. Please try again.');
+      setError('Failed to generate ideas. Please ensure your Gemini API key is set correctly and try again.');
     } finally {
       setLoading(false);
     }

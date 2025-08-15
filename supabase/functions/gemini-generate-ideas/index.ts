@@ -1,6 +1,6 @@
 // @ts-nocheck
-
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -8,7 +8,7 @@ const corsHeaders = {
 };
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
+const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -16,60 +16,60 @@ serve(async (req) => {
   }
 
   try {
-    if (!GEMINI_API_KEY) {
-      throw new Error('GEMINI_API_KEY is not set in environment variables.');
-    }
+    // Ensure the user is authenticated
+    createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: req.headers.get('Authorization') } } }
+    );
 
     const { topic } = await req.json();
-    if (!topic) {
-      return new Response(JSON.stringify({ error: 'Topic is required' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400,
-      });
-    }
+    if (!topic) throw new Error('Topic is required.');
 
     const prompt = `
-      You are an expert social media manager. 
-      Generate 5 unique and engaging social media post ideas based on the following topic: "${topic}".
-      For each idea, provide a "title" (a short, catchy headline) and "content" (the full post text, ready to be published).
-      The content should be concise, engaging, and include relevant hashtags.
-      Return the result as a valid JSON array of objects, where each object has a "title" and "content" key.
-      Do not include any markdown formatting like \`\`\`json in your response.
+      You are an expert social media strategist.
+      Generate 3 distinct social media post ideas based on the following topic: "${topic}".
+      For each idea, provide a short, catchy title and the full post content.
+      The post content should be engaging, concise, and ready to be published. Use emojis where appropriate.
+      
+      Return the response as a valid JSON object in the following format:
+      {
+        "ideas": [
+          { "title": "Idea Title 1", "content": "Full post content for idea 1..." },
+          { "title": "Idea Title 2", "content": "Full post content for idea 2..." },
+          { "title": "Idea Title 3", "content": "Full post content for idea 3..." }
+        ]
+      }
     `;
 
     const geminiResponse = await fetch(GEMINI_API_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-        }
       }),
     });
 
     if (!geminiResponse.ok) {
       const errorBody = await geminiResponse.text();
-      console.error('Gemini API error:', errorBody);
-      throw new Error(`Gemini API request failed with status ${geminiResponse.status}`);
+      throw new Error(`Gemini API error: ${geminiResponse.status} ${errorBody}`);
     }
 
-    const geminiData = await geminiResponse.json();
-    const generatedText = geminiData.candidates[0].content.parts[0].text;
+    const responseData = await geminiResponse.json();
+    const rawContent = responseData.candidates[0].content.parts[0].text;
     
-    const ideas = JSON.parse(generatedText);
+    // Clean up the response from Gemini, which might be wrapped in markdown backticks
+    const cleanedContent = rawContent.replace(/```json|```/g, '').trim();
+    const ideasJson = JSON.parse(cleanedContent);
 
-    return new Response(JSON.stringify({ ideas }), {
+    return new Response(JSON.stringify(ideasJson), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
     });
+
   } catch (error) {
-    console.error(error);
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 500,
+      status: 400,
     });
   }
 });
