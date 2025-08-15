@@ -7,7 +7,7 @@ import ErrorMessage from '../components/ui/ErrorMessage';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import { CardSkeleton } from '../components/ui/SkeletonLoader';
 import SocialAccountCard from '../components/social/SocialAccountCard';
-import PostComposer from '../components/social/PostComposer';
+import EnhancedPostComposer from '../components/social/EnhancedPostComposer';
 import RecentPosts from '../components/social/RecentPosts';
 import PostingQueue from '../components/social/PostingQueue';
 import { supabase } from '../integrations/supabase/client';
@@ -274,9 +274,9 @@ const SocialMedia = () => {
           </div>
         </div>
 
-        {/* Post Composer Modal */}
+        {/* Enhanced Post Composer Modal */}
         {showComposer && (
-          <PostComposer
+          <EnhancedPostComposer
             accounts={connectedAccounts}
             onClose={handleCloseComposer}
             onSubmit={handleCreatePost}
