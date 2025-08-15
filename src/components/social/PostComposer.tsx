@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Image, Calendar, Send, Globe } from 'lucide-react';
+import { X, Image, Calendar, Send } from 'lucide-react';
 import { SocialAccount } from '../../types/api';
 import LoadingSpinner from '../ui/LoadingSpinner';
 
@@ -20,7 +20,7 @@ const PostComposer: React.FC<PostComposerProps> = ({
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [scheduledDate, setScheduledDate] = useState('');
   const [scheduledTime, setScheduledTime] = useState('');
-  const [mediaUrls, setMediaUrls] = useState<string[]>([]);
+  const [mediaUrls] = useState<string[]>([]);
 
   const handlePlatformToggle = (platformId: string) => {
     setSelectedPlatforms(prev => 

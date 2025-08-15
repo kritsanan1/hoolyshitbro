@@ -1,5 +1,4 @@
-import React from 'react';
-import { Plus, Calendar, Lightbulb, FileText, BarChart3 } from 'lucide-react';
+import { Plus, Calendar, FileText, BarChart3 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const QuickActions = () => {

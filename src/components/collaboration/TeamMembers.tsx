@@ -1,4 +1,3 @@
-import React from 'react';
 import { Crown, Shield, User, MoreHorizontal } from 'lucide-react';
 
 const TeamMembers = () => {

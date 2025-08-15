@@ -1,4 +1,3 @@
-import React from 'react';
 import { Target, TrendingUp, Calendar, CheckCircle } from 'lucide-react';
 
 const StrategicGoals = () => {

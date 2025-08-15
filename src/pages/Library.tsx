@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, Filter, Grid3X3, List, Plus, FolderOpen } from 'lucide-react';
+import { useState } from 'react';
+import { Search, Filter, Grid3X3, List, Plus } from 'lucide-react';
 import AssetGrid from '../components/library/AssetGrid';
 import AssetList from '../components/library/AssetList';
 import FolderTree from '../components/library/FolderTree';

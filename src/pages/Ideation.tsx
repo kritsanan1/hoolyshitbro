@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Lightbulb, Tag, Filter } from 'lucide-react';
 import IdeaBoard from '../components/ideation/IdeaBoard';
 import IdeaCapture from '../components/ideation/IdeaCapture';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Hash, TrendingUp } from 'lucide-react';
 
 const TopicClusters = () => {

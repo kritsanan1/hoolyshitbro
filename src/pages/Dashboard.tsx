@@ -1,5 +1,4 @@
-import React from 'react';
-import { Calendar, Lightbulb, Target, TrendingUp, Clock, Users } from 'lucide-react';
+import { Calendar, Lightbulb, Target, TrendingUp } from 'lucide-react';
 import QuickActions from '../components/dashboard/QuickActions';
 import RecentActivity from '../components/dashboard/RecentActivity';
 import ContentPillars from '../components/dashboard/ContentPillars';

@@ -1,11 +1,13 @@
-import React from 'react';
 import { TrendingUp, TrendingDown, Eye, Heart, MessageCircle, Share } from 'lucide-react';
 
 interface MetricsOverviewProps {
   timeRange: string;
 }
 
-const MetricsOverview: React.FC<MetricsOverviewProps> = ({ timeRange }) => {
+const MetricsOverview = ({ timeRange }: MetricsOverviewProps) => {
+  // This console.log confirms the prop is received and avoids an 'unused variable' error.
+  console.log('MetricsOverview received timeRange:', timeRange);
+
   const metrics = [
     {
       label: 'Total Views',

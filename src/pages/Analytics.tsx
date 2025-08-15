@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { TrendingUp, BarChart3, Calendar, Download } from 'lucide-react';
+import { useState } from 'react';
+import { Download } from 'lucide-react';
 import MetricsOverview from '../components/analytics/MetricsOverview';
 import ContentPerformance from '../components/analytics/ContentPerformance';
 import ChannelAnalytics from '../components/analytics/ChannelAnalytics';

@@ -1,6 +1,5 @@
-import React from 'react';
 import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { 
   Calendar, 
   Lightbulb, 
@@ -15,7 +14,6 @@ import {
 } from 'lucide-react';
 
 const Navigation = () => {
-  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [

@@ -1,4 +1,3 @@
-import React from 'react';
 import { TrendingUp, Eye, Heart, MessageCircle, MoreHorizontal } from 'lucide-react';
 
 const ContentPerformance = () => {

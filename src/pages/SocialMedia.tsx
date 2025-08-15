@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Settings, Zap, Calendar, BarChart3 } from 'lucide-react';
 import { useApi, useApiMutation } from '../hooks/useApi';
 import { SocialAccount, Post } from '../types/api';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import ErrorMessage from '../components/ui/ErrorMessage';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
-import { CardSkeleton, ListSkeleton } from '../components/ui/SkeletonLoader';
+import { CardSkeleton } from '../components/ui/SkeletonLoader';
 import SocialAccountCard from '../components/social/SocialAccountCard';
 import PostComposer from '../components/social/PostComposer';
 import RecentPosts from '../components/social/RecentPosts';

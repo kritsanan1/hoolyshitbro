@@ -1,4 +1,3 @@
-import React from 'react';
 import { FileText, Image, Video, File, MoreHorizontal, Download, Star, Calendar } from 'lucide-react';
 
 const AssetList = () => {

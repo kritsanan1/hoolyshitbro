@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Save, Lightbulb, Tag, Target } from 'lucide-react';
+import { X, Save, Lightbulb } from 'lucide-react';
 
 interface IdeaCaptureProps {
   onClose: () => void;

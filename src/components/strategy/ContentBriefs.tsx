@@ -1,5 +1,4 @@
-import React from 'react';
-import { Plus, FileText, Clock, Users, Target } from 'lucide-react';
+import { Plus, Clock, Users, Target } from 'lucide-react';
 
 const ContentBriefs = () => {
   const briefs = [

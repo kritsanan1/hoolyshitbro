@@ -1,4 +1,3 @@
-import React from 'react';
 import { Users, MessageCircle, Clock, Plus } from 'lucide-react';
 import TeamMembers from '../components/collaboration/TeamMembers';
 import RecentCollaboration from '../components/collaboration/RecentCollaboration';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Target, FileText, TrendingUp, Users } from 'lucide-react';
 import ContentPillarsStrategy from '../components/strategy/ContentPillarsStrategy';
 import ContentBriefs from '../components/strategy/ContentBriefs';

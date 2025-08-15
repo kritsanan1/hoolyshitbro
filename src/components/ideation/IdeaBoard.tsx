@@ -1,4 +1,3 @@
-import React from 'react';
 import { MoreHorizontal, Star, Clock, Tag } from 'lucide-react';
 
 const IdeaBoard = () => {

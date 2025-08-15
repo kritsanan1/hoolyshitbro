@@ -1,4 +1,3 @@
-import React from 'react';
 import { Activity, TrendingUp, MessageCircle, Users } from 'lucide-react';
 
 const ActivityFeed = () => {

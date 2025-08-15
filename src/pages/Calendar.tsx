@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Grid3X3, List, Calendar as CalendarIcon, Filter, X } from 'lucide-react';
 import { addMonths, subMonths, format } from 'date-fns';
 import CalendarGrid from '../components/calendar/CalendarGrid';

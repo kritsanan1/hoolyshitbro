@@ -1,4 +1,3 @@
-import React from 'react';
 import { FileText, Lightbulb, Calendar, Users } from 'lucide-react';
 
 const RecentActivity = () => {

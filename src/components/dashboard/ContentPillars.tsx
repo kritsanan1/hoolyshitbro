@@ -1,4 +1,3 @@
-import React from 'react';
 import { Target, TrendingUp, Users, Lightbulb } from 'lucide-react';
 
 const ContentPillars = () => {

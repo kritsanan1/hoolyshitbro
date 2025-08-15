@@ -1,4 +1,3 @@
-import React from 'react';
 import { FileText, Image, Video, File, MoreHorizontal, Download, Star } from 'lucide-react';
 
 const AssetGrid = () => {

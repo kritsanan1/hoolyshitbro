@@ -1,4 +1,3 @@
-import React from 'react';
 import { Lightbulb, TrendingUp, Target, Calendar } from 'lucide-react';
 
 const PlanningInsights = () => {

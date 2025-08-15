@@ -1,4 +1,3 @@
-import React from 'react';
 import { MessageCircle, FileText, Eye, Edit, Clock } from 'lucide-react';
 
 const RecentCollaboration = () => {

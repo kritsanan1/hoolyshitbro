@@ -1,5 +1,4 @@
-import React from 'react';
-import { Users, Calendar, MoreHorizontal, Clock } from 'lucide-react';
+import { Users, MoreHorizontal, Clock } from 'lucide-react';
 
 const SharedProjects = () => {
   const projects = [

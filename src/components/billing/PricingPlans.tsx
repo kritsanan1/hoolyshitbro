@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Check, Loader2, Crown, Zap, Building } from 'lucide-react';
 import { SUBSCRIPTION_PLANS } from '../../lib/stripe';
 import { createCheckoutSession } from '../../lib/supabase';
