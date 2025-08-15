@@ -1,101 +1,48 @@
 import { useState, useEffect, useCallback } from 'react';
-import { apiClient, handleApiError, retryWithBackoff } from '../utils/api';
-import { ApiResponse } from '../types/api';
+import { apiClient } from '../utils/api';
 
-export interface UseApiState<T> {
-  data: T | null;
-  loading: boolean;
-  error: string | null;
-  refetch: () => Promise<void>;
-}
-
-export function useApi<T>(
-  endpoint: string,
-  options: {
-    immediate?: boolean;
-    retry?: boolean;
-    retryAttempts?: number;
-  } = {}
-): UseApiState<T> {
-  const { immediate = true, retry = true, retryAttempts = 3 } = options;
-  
+export function useApi<T>(endpoint: string) {
   const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(immediate);
+  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-
-      const response = retry
-        ? await retryWithBackoff(() => apiClient.get<T>(endpoint), retryAttempts)
-        : await apiClient.get<T>(endpoint);
-
-      setData(response.data);
-    } catch (err) {
-      setError(handleApiError(err));
+      const result = await apiClient.get<T>(endpoint);
+      setData(result);
+    } catch (err: any) {
+      setError(err.message || 'An unknown error occurred.');
     } finally {
       setLoading(false);
     }
-  }, [endpoint, retry, retryAttempts]);
+  }, [endpoint]);
 
   useEffect(() => {
-    if (immediate) {
-      fetchData();
-    }
-  }, [fetchData, immediate]);
+    fetchData();
+  }, [fetchData]);
 
-  return {
-    data,
-    loading,
-    error,
-    refetch: fetchData,
-  };
+  return { data, loading, error, refetch: fetchData };
 }
 
-export function useApiMutation<TData, TVariables = any>() {
-  const [loading, setLoading] = useState(false);
+export function useApiMutation<T>() {
+  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const mutate = useCallback(async (
-    endpoint: string,
-    variables?: TVariables,
-    method: 'POST' | 'PUT' | 'DELETE' = 'POST'
-  ): Promise<ApiResponse<TData> | null> => {
+  const mutate = async (endpoint: string, body: any) => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-
-      let response: ApiResponse<TData>;
-      
-      switch (method) {
-        case 'POST':
-          response = await apiClient.post<TData>(endpoint, variables);
-          break;
-        case 'PUT':
-          response = await apiClient.put<TData>(endpoint, variables);
-          break;
-        case 'DELETE':
-          response = await apiClient.delete<TData>(endpoint);
-          break;
-        default:
-          throw new Error(`Unsupported method: ${method}`);
-      }
-
-      return response;
-    } catch (err) {
-      setError(handleApiError(err));
-      return null;
+      const result = await apiClient.post<T>(endpoint, body);
+      return { success: true, data: result };
+    } catch (err: any) {
+      setError(err.message || 'An unknown error occurred.');
+      return { success: false, error: err.message };
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  return {
-    mutate,
-    loading,
-    error,
-    reset: () => setError(null),
   };
+
+  return { mutate, loading, error };
 }

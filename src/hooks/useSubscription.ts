@@ -1,52 +1,23 @@
-import { useState, useEffect } from 'react';
-import { getUserSubscription } from '../lib/supabase';
-
-export interface Subscription {
-  subscription_id: string;
-  subscription_status: string;
-  price_id: string;
-  current_period_start: number;
-  current_period_end: number;
-  cancel_at_period_end: boolean;
-  payment_method_brand?: string;
-  payment_method_last4?: string;
-}
+import { useApi } from './useApi';
+import { Subscription } from '../types/api';
 
 export const useSubscription = () => {
-  const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // In a real app, this might fetch a single user subscription record.
+  // For now, we fetch the first one from the view for demonstration.
+  const { data, loading, error } = useApi<Subscription[]>('stripe_user_subscriptions');
 
-  const fetchSubscription = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await getUserSubscription();
-      setSubscription(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch subscription');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const subscription = data?.[0] || null;
 
-  useEffect(() => {
-    fetchSubscription();
-  }, []);
-
-  const isActive = subscription?.subscription_status === 'active';
+  const isActive = subscription?.subscription_status === 'active' || subscription?.subscription_status === 'trialing';
   const isPastDue = subscription?.subscription_status === 'past_due';
-  const isCanceled = subscription?.subscription_status === 'canceled';
-  const isTrialing = subscription?.subscription_status === 'trialing';
+  const isCanceled = subscription?.subscription_status === 'canceled' || !!subscription?.cancel_at_period_end;
 
   return {
     subscription,
     loading,
     error,
-    refetch: fetchSubscription,
     isActive,
     isPastDue,
     isCanceled,
-    isTrialing,
   };
 };

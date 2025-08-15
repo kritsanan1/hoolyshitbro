@@ -1,94 +1,34 @@
-// API Types and Interfaces
-export interface ApiResponse<T> {
-  data: T;
-  success: boolean;
-  message?: string;
-}
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  avatar?: string;
-  role: 'admin' | 'editor' | 'viewer';
-}
-
 export interface SocialAccount {
   id: string;
-  platform: 'facebook' | 'twitter' | 'instagram' | 'linkedin' | 'youtube' | 'tiktok';
+  platform: string;
   username: string;
   isConnected: boolean;
   followers?: number;
-  avatar?: string;
 }
 
 export interface Post {
   id: string;
   content: string;
   platforms: string[];
-  status: 'draft' | 'scheduled' | 'published' | 'failed';
+  status: 'published' | 'scheduled' | 'draft' | 'failed';
+  author: { name: string };
+  createdAt: string;
   scheduledDate?: string;
   publishedDate?: string;
-  mediaUrls?: string[];
-  analytics?: PostAnalytics;
-  author: User;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface PostAnalytics {
-  views: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  clicks: number;
-  engagement: number;
-}
-
-export interface ContentIdea {
-  id: string;
-  title: string;
-  description: string;
-  tags: string[];
-  priority: 'low' | 'medium' | 'high';
-  stage: 'idea' | 'research' | 'outline' | 'draft' | 'ready';
-  pillar: string;
-  createdAt: string;
-  author: User;
-}
-
-export interface Project {
-  id: string;
-  title: string;
-  description: string;
-  status: 'planning' | 'active' | 'review' | 'completed';
-  progress: number;
-  deadline: string;
-  members: User[];
-  createdAt: string;
-}
-
-export interface AnalyticsData {
-  totalViews: number;
-  totalEngagement: number;
-  totalFollowers: number;
-  engagementRate: number;
-  topPosts: Post[];
-  platformMetrics: Record<string, PostAnalytics>;
-  timeSeriesData: Array<{
-    date: string;
+  analytics?: {
     views: number;
-    engagement: number;
-  }>;
+    likes: number;
+    comments: number;
+    shares: number;
+  };
 }
 
-export interface Asset {
-  id: string;
-  name: string;
-  type: 'image' | 'video' | 'document' | 'template';
-  url: string;
-  size: number;
-  createdAt: string;
-  tags: string[];
-  folder?: string;
+export interface Subscription {
+  price_id: string;
+  subscription_status: 'active' | 'trialing' | 'past_due' | 'canceled' | 'unpaid';
+  current_period_start: number;
+  current_period_end: number;
+  payment_method_brand?: string;
+  payment_method_last4?: string;
+  cancel_at_period_end?: boolean;
 }
