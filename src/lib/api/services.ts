@@ -1,12 +1,13 @@
 import { supabaseApi } from './apiClient';
-import { 
-  Post, 
-  Asset, 
-  Profile, 
-  ContentPillar, 
-  SocialAccount, 
+import { supabase } from '../../integrations/supabase/client';
+import {
+  Post,
+  Asset,
+  Profile,
+  ContentPillar,
+  SocialAccount,
   PostAnalytics,
-  Subscription 
+  Subscription
 } from '../../types/api';
 
 // User Profile Service
