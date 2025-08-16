@@ -1,124 +1,132 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../integrations/supabase/client';
-import { useAuth } from '../contexts/AuthContext';
 import { ContentPillar } from '../types/api';
+import { useApi } from './useApi';
+import { apiServices } from '../lib/api/services';
+import { useAuth } from '../contexts/AuthContext';
 
-interface UseContentPillarsResult {
-  pillars: ContentPillar[];
-  loading: boolean;
-  error: string | null;
-  addPillar: (pillar: Omit<ContentPillar, 'id' | 'user_id' | 'created_at' | 'updated_at'>) => Promise<void>;
-  updatePillar: (id: string, updates: Partial<ContentPillar>) => Promise<void>;
-  deletePillar: (id: string) => Promise<void>;
-  refreshPillars: () => Promise<void>;
-}
-
-export const useContentPillars = (): UseContentPillarsResult => {
+export function useContentPillars() {
   const { user } = useAuth();
-  const [pillars, setPillars] = useState<ContentPillar[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [contentPillars, setContentPillars] = useState<ContentPillar[]>([]);
 
-  const fetchPillars = useCallback(async () => {
-    if (!user) {
-      setLoading(false);
-      return;
+  // Fetch content pillars
+  const {
+    data: pillarsData,
+    loading: loadingPillars,
+    error: pillarsError,
+    execute: fetchPillars,
+    retry: retryFetch
+  } = useApi(
+    useCallback(() => {
+      if (!user?.id) throw new Error('User not authenticated');
+      return apiServices.contentPillars.getContentPillars(user.id);
+    }, [user?.id]),
+    {
+      immediate: !!user?.id,
+      onSuccess: (result) => {
+        if (result.data) {
+          setContentPillars(result.data);
+        }
+      },
+      onError: (error) => {
+        console.error('Failed to fetch content pillars:', error);
+      }
     }
-    setLoading(true);
-    setError(null);
-    try {
-      const { data, error: fetchError } = await supabase
-        .from('content_pillars')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: true });
+  );
 
-      if (fetchError) throw fetchError;
-      setPillars(data || []);
-    } catch (err: any) {
-      console.error('Error fetching content pillars:', err);
-      setError('Failed to load content pillars.');
-    } finally {
-      setLoading(false);
+  // Create content pillar
+  const {
+    loading: creatingPillar,
+    error: createError,
+    execute: executeCreate
+  } = useApi(
+    useCallback((data: Omit<ContentPillar, 'id' | 'created_at'>) => {
+      return apiServices.contentPillars.createContentPillar({
+        ...data,
+        user_id: user?.id || ''
+      });
+    }, [user?.id]),
+    {
+      onSuccess: (result) => {
+        if (result.data && result.data.length > 0) {
+          setContentPillars(prev => [...prev, result.data[0]]);
+        }
+        fetchPillars(); // Refresh the list
+      }
     }
-  }, [user]);
+  );
 
-  useEffect(() => {
-    fetchPillars();
+  // Update content pillar
+  const {
+    loading: updatingPillar,
+    error: updateError,
+    execute: executeUpdate
+  } = useApi(
+    useCallback((id: string, data: Partial<ContentPillar>) => {
+      return apiServices.contentPillars.updateContentPillar(id, data);
+    }, []),
+    {
+      onSuccess: (result) => {
+        if (result.data && result.data.length > 0) {
+          const updated = result.data[0];
+          setContentPillars(prev => 
+            prev.map(pillar => pillar.id === updated.id ? updated : pillar)
+          );
+        }
+      }
+    }
+  );
+
+  // Delete content pillar
+  const {
+    loading: deletingPillar,
+    error: deleteError,
+    execute: executeDelete
+  } = useApi(
+    useCallback((id: string) => {
+      return apiServices.contentPillars.deleteContentPillar(id);
+    }, []),
+    {
+      onSuccess: (_, args) => {
+        const [deletedId] = args;
+        setContentPillars(prev => prev.filter(pillar => pillar.id !== deletedId));
+      }
+    }
+  );
+
+  const createContentPillar = useCallback((data: Omit<ContentPillar, 'id' | 'user_id' | 'created_at'>) => {
+    return executeCreate(data);
+  }, [executeCreate]);
+
+  const updateContentPillar = useCallback((id: string, data: Partial<ContentPillar>) => {
+    return executeUpdate(id, data);
+  }, [executeUpdate]);
+
+  const deleteContentPillar = useCallback((id: string) => {
+    return executeDelete(id);
+  }, [executeDelete]);
+
+  const refreshPillars = useCallback(() => {
+    return fetchPillars();
   }, [fetchPillars]);
 
-  const addPillar = async (newPillar: Omit<ContentPillar, 'id' | 'user_id' | 'created_at' | 'updated_at'>) => {
-    if (!user) {
-      setError('User not authenticated.');
-      return;
-    }
-    try {
-      const { data, error: insertError } = await supabase
-        .from('content_pillars')
-        .insert({ ...newPillar, user_id: user.id })
-        .select()
-        .single();
-
-      if (insertError) throw insertError;
-      setPillars(prev => [...prev, data]);
-    } catch (err: any) {
-      console.error('Error adding content pillar:', err);
-      setError('Failed to add content pillar.');
-      throw err;
-    }
-  };
-
-  const updatePillar = async (id: string, updates: Partial<ContentPillar>) => {
-    if (!user) {
-      setError('User not authenticated.');
-      return;
-    }
-    try {
-      const { data, error: updateError } = await supabase
-        .from('content_pillars')
-        .update(updates)
-        .eq('id', id)
-        .eq('user_id', user.id)
-        .select()
-        .single();
-
-      if (updateError) throw updateError;
-      setPillars(prev => prev.map(p => (p.id === id ? data : p)));
-    } catch (err: any) {
-      console.error('Error updating content pillar:', err);
-      setError('Failed to update content pillar.');
-      throw err;
-    }
-  };
-
-  const deletePillar = async (id: string) => {
-    if (!user) {
-      setError('User not authenticated.');
-      return;
-    }
-    try {
-      const { error: deleteError } = await supabase
-        .from('content_pillars')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', user.id);
-
-      if (deleteError) throw deleteError;
-      setPillars(prev => prev.filter(p => p.id !== id));
-    } catch (err: any) {
-      console.error('Error deleting content pillar:', err);
-      setError('Failed to delete content pillar.');
-      throw err;
-    }
-  };
+  // Calculate current percentages based on actual content
+  const calculateCurrentPercentages = useCallback(() => {
+    // This would typically involve analyzing actual posts/content
+    // For now, return mock data
+    return contentPillars.map(pillar => ({
+      ...pillar,
+      current_percentage: Math.floor(Math.random() * 30) + 10 // Mock percentage
+    }));
+  }, [contentPillars]);
 
   return {
-    pillars,
-    loading,
-    error,
-    addPillar,
-    updatePillar,
-    deletePillar,
-    refreshPillars: fetchPillars,
+    contentPillars: calculateCurrentPercentages(),
+    loading: loadingPillars || creatingPillar || updatingPillar || deletingPillar,
+    error: pillarsError || createError || updateError || deleteError,
+    createContentPillar,
+    updateContentPillar,
+    deleteContentPillar,
+    refreshPillars,
+    retryFetch
   };
-};
+}
