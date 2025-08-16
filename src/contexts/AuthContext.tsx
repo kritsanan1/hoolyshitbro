@@ -23,9 +23,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const getSession = async () => {
+      // Set a timeout to prevent infinite loading
+      const timeoutId = setTimeout(() => {
+        console.warn('Auth initialization timeout - proceeding without authentication');
+        setLoading(false);
+        setError(null);
+      }, 10000); // 10 second timeout
+
       try {
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-        
+        clearTimeout(timeoutId);
+
         if (sessionError) {
           console.error('Session error:', sessionError);
           setError(sessionError.message);
@@ -35,15 +43,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         setSession(session);
         setUser(session?.user ?? null);
-        
+
         if (session?.user) {
           try {
+            // Add timeout for profile fetch
+            const profileTimeout = setTimeout(() => {
+              console.warn('Profile fetch timeout - continuing without profile');
+              setProfile(null);
+              setLoading(false);
+            }, 5000);
+
             const { data: userProfile, error: profileError } = await supabase
               .from('profiles')
               .select('*')
               .eq('id', session.user.id)
               .single();
-            
+
+            clearTimeout(profileTimeout);
+
             if (profileError && profileError.code !== 'PGRST116') {
               console.error('Profile error:', profileError);
               // Don't fail completely if profile doesn't exist
@@ -56,6 +73,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
         setLoading(false);
       } catch (err) {
+        clearTimeout(timeoutId);
         console.error('Auth initialization error:', err);
         setError(err instanceof Error ? err.message : 'Authentication failed');
         setLoading(false);
