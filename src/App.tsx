@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import ErrorBoundary from './components/ui/ErrorBoundary';
+import OAuthDebug from './components/ui/OAuthDebug';
 import Navigation from './components/Navigation';
 import Dashboard from './pages/Dashboard';
 import SocialMedia from './pages/SocialMedia';
@@ -49,6 +50,7 @@ function App() {
                 </Route>
               </Route>
             </Routes>
+            <OAuthDebug />
           </AuthProvider>
         </Router>
       </DndProvider>
